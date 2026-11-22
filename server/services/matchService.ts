@@ -368,10 +368,12 @@ export const getMatches = async (
         model: Player,
         attributes: ['id', 'name', 'avatar'],
         as: 'officialPlayers',
+        separate: true,
       },
       {
         model: MatchPlayerBattingStat,
         as: 'battingStats',
+        separate: true,
         include: [
           {
             model: Player,
@@ -383,6 +385,7 @@ export const getMatches = async (
       {
         model: MatchPlayerBowlingStat,
         as: 'bowlingStats',
+        separate: true,
         include: [
           {
             model: Player,
@@ -394,6 +397,7 @@ export const getMatches = async (
       {
         model: MatchPlayerFieldingStat,
         as: 'fieldingStats',
+        separate: true,
         include: [
           {
             model: Player,
