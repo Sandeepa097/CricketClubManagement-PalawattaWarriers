@@ -368,7 +368,6 @@ export const getMatches = async (
         model: Player,
         attributes: ['id', 'name', 'avatar'],
         as: 'officialPlayers',
-        separate: true,
       },
       {
         model: MatchPlayerBattingStat,
