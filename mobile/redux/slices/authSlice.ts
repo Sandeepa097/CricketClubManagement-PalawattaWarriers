@@ -73,14 +73,39 @@ export const logout = createAsyncThunk(
   }
 );
 
-export const restoreAuth = createAsyncThunk('auth/restoreAuth', async (_) => {
-  const value = await SecureStore.getItemAsync('auth');
-  if (value) {
+const AUTH_RESTORE_TIMEOUT_MS = 5000;
+
+const loggedOut = (): AuthState => ({ userType: null, token: '' });
+
+const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T> =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
+
+export const restoreAuth = createAsyncThunk('auth/restoreAuth', async () => {
+  try {
+    const value = await withTimeout(
+      SecureStore.getItemAsync('auth'),
+      AUTH_RESTORE_TIMEOUT_MS
+    );
+    if (!value) return loggedOut();
+
     const data = JSON.parse(value);
     return { userType: data.userType, token: data.token };
+  } catch {
+    SecureStore.deleteItemAsync('auth').catch(() => {});
+    return loggedOut();
   }
-
-  return { userType: null, token: '' };
 });
 
 const initialState: AuthState = {

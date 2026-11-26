@@ -21,20 +21,36 @@ const App = () => {
   const processing = useSelector((state: RootState) => state.status.isLoading);
 
   useEffect(() => {
+    let active = true;
+
     const prepare = async () => {
-      await Font.loadAsync({
-        'Anybody-Regular': require('./assets/fonts/Anybody-Regular.ttf'),
-      });
-      await dispatch(restoreAuth()).unwrap();
-      setAppLoading(false);
+      try {
+        await Font.loadAsync({
+          'Anybody-Regular': require('./assets/fonts/Anybody-Regular.ttf'),
+        });
+        await dispatch(restoreAuth()).unwrap();
+      } catch {
+        // A failed font load or auth restore leaves the user logged out.
+      } finally {
+        if (active) setAppLoading(false);
+      }
     };
 
     prepare();
-  });
+
+    return () => {
+      active = false;
+    };
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (appLoading) return;
+    SplashScreen.hideAsync().catch(() => {});
+  }, [appLoading]);
 
   const onLayoutRender = useCallback(async () => {
     if (!appLoading) {
-      await SplashScreen.hideAsync();
+      await SplashScreen.hideAsync().catch(() => {});
     }
   }, [appLoading]);
 
